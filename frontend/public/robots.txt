@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /pedido/
+Disallow: /sacola
+Disallow: /favoritos
+
+Sitemap: https://locadora.bodogami.tech/sitemap.xml

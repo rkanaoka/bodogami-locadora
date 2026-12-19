@@ -1,0 +1,56 @@
+# bodogami-locadora — produção (VPS, atrás do Traefik da stack "infra").
+# Use pelo Makefile: `make up`, `make deploy`... O banco fica na Neon.
+name: bodogami-locadora
+
+services:
+  locadora-api:
+    build: ./backend
+    container_name: bodogami-locadora-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?defina no .env}
+      DIRECT_URL: ${DIRECT_URL:?defina no .env}
+      JWT_SECRET: ${JWT_SECRET:?defina no .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:?defina no .env}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SITE_URL: https://${DOMAIN:-locadora.bodogami.tech}
+      TZ: America/Sao_Paulo
+    volumes:
+      - uploads:/app/uploads
+    networks: [internal]
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  locadora-site:
+    build:
+      context: ./frontend
+      args:
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:?defina no .env}
+        VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:?defina no .env}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:?defina no .env}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:?defina no .env}
+    container_name: bodogami-locadora-site
+    restart: unless-stopped
+    depends_on:
+      locadora-api: { condition: service_healthy }
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=infra_default"
+      - "traefik.http.routers.bodogami-locadora.rule=Host(`${DOMAIN:-locadora.bodogami.tech}`)"
+      - "traefik.http.routers.bodogami-locadora.entrypoints=websecure"
+      - "traefik.http.routers.bodogami-locadora.tls.certresolver=letsencrypt"
+      - "traefik.http.services.bodogami-locadora.loadbalancer.server.port=80"
+    networks: [internal, traefik]
+    logging: *logs
+
+volumes:
+  uploads:
+
+networks:
+  internal:
+  traefik:
+    external: true
+    name: infra_default

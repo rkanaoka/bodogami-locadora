@@ -1,0 +1,17 @@
+# Banco local só para desenvolvimento (em produção o Postgres fica na Neon).
+name: bodogami-locadora-dev
+services:
+  db:
+    image: postgres:16-alpine
+    ports: ["127.0.0.1:5437:5432"]
+    environment:
+      POSTGRES_USER: locadora
+      POSTGRES_PASSWORD: locadora
+      POSTGRES_DB: locadora
+    volumes: [db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U locadora"]
+      interval: 3s
+      retries: 10
+volumes:
+  db_data:
