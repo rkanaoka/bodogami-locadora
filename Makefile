@@ -26,7 +26,7 @@ env:
 
 check-env:
 	@test -f .env || { echo "✗  .env não encontrado. Rode 'make env'."; exit 1; }
-	@for key in DATABASE_URL DIRECT_URL JWT_SECRET ADMIN_EMAILS VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do \
+	@for key in DATABASE_URL DATABASE_URL_UNPOOLED JWT_SECRET ADMIN_EMAILS VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do \
 	  grep -qE "^$$key=.+" .env || { echo "✗  $$key está vazio no .env."; exit 1; }; done
 
 init: check-env

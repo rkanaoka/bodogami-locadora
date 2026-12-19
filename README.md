@@ -25,10 +25,23 @@ cd ../frontend && npm install && npm run dev     # http://localhost:5180
 
 Testes: `npm test` em `backend/` (Node 21 ou mais novo).
 
+## Neon
+
+O projeto está ligado à Neon por `neon.ts`. Para usar o banco dela na sua máquina:
+
+```bash
+npm install && npm i -g neon
+neon link                      # primeira vez: escolha o projeto "Bodogami Locadora"
+neon checkout dev --create     # branch de testes, apagada sozinha em 7 dias
+npm run build && npm run db:migrate && npm start
+```
+
+O `.env.local` (gerado por `neon env pull`, fora do Git) diz qual banco está em uso e vale mais que o `backend/.env`. **Se `NEON_BRANCH=production`, você está mexendo nos dados reais.**
+
 ## Publicar na VPS
 
 1. **DNS:** registro A de `locadora.bodogami.tech` para o IP da VPS.
-2. **Neon:** crie o projeto e copie as duas conexões, com e sem pooling.
+2. **Neon:** pegue `DATABASE_URL` e `DATABASE_URL_UNPOOLED` da branch `production` (Console › Connect, com e sem pooling).
 3. **Firebase** (mesmo projeto do okaikei): Authentication › Settings › Authorized domains › adicione `locadora.bodogami.tech`.
 4. Na VPS, com o repositório clonado:
 

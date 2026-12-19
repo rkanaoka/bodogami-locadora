@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:?defina no .env}
-      DIRECT_URL: ${DIRECT_URL:?defina no .env}
+      DATABASE_URL_UNPOOLED: ${DATABASE_URL_UNPOOLED:?defina no .env}
       JWT_SECRET: ${JWT_SECRET:?defina no .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
       FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:?defina no .env}

@@ -1,0 +1,14 @@
+{
+  "name": "bodogami-locadora",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix backend run db:generate && npm --prefix backend run build && npm --prefix frontend run build",
+    "start": "cd backend && node --env-file=.env --env-file=../.env.local dist/main",
+    "db:migrate": "node --env-file=.env.local backend/node_modules/prisma/build/index.js migrate deploy --schema backend/prisma/schema.prisma",
+    "db:seed": "node --env-file=.env.local backend/dist/scripts/seed"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
+  }
+}

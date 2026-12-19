@@ -19,5 +19,5 @@ RUN mkdir -p uploads && chown node:node uploads
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 CMD wget -qO- http://127.0.0.1:3001/health || exit 1
-# As migrations são aplicadas na Neon (DIRECT_URL) antes de subir a API.
+# As migrations são aplicadas na Neon (DATABASE_URL_UNPOOLED) antes de subir a API.
 CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy && exec node dist/main"]
